@@ -1,3 +1,5 @@
+import {albumToken} from './lib/album-token.mjs';
+
 const json = (body, status, headers = {}) =>
   Response.json(body, {status, headers: {'Cache-Control': 'no-store', ...headers}});
 
@@ -42,7 +44,7 @@ export default async function register(request) {
     if (!Number.isSafeInteger(itemId) || itemId <= 0) {
       return json({error: 'registration_failed'}, 502);
     }
-    return json({itemId}, 201);
+    return json({itemId, albumToken: albumToken(itemId, flowUrl)}, 201);
   } catch {
     return json({error: 'registration_failed'}, 502);
   }

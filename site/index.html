@@ -11,14 +11,19 @@
 header{max-width:1180px;margin:auto;padding:18px clamp(18px,5vw,52px);display:flex;align-items:center;justify-content:space-between;gap:12px}
 .brand{font:bold italic clamp(32px,5vw,47px)/1 var(--serif);white-space:nowrap}.languages{display:flex;border:1px solid var(--ink);border-radius:99px;padding:3px}.languages button{font-size:.84rem;border:0;background:transparent;padding:7px 9px;border-radius:99px}.languages button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 main{max-width:1180px;margin:auto;padding:0 clamp(18px,5vw,52px) 36px}h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:400}
-.entrance{display:grid;grid-template-columns:1.1fr .9fr;background:#fff9f6;border-radius:24px;overflow:hidden;border:1px solid var(--line);min-height:550px}
+.entrance{display:grid;grid-template-columns:1.1fr .9fr;background:var(--paper);border-radius:24px;overflow:hidden;border:1px solid var(--line);min-height:550px}
 .cover{width:100%;height:100%;min-height:100%;object-fit:cover;object-position:56% center}.signup{padding:clamp(22px,5vw,55px);align-self:center}
 .signup h1{text-align:center;font-size:clamp(30px,4vw,42px);line-height:1.04;margin-bottom:28px;text-wrap:balance}.signup h1 em{font-weight:700}.field{display:grid;gap:6px;margin-bottom:14px;font-weight:600;font-size:.9rem}.field input,.field select{width:100%;min-height:45px;padding:9px 12px;background:transparent;border:1px solid var(--ink);border-radius:9px;font-weight:400;font-size:1rem}
 .primary{background:var(--sun);border:0;border-radius:12px;padding:13px 19px;min-height:46px;font-weight:700}.signup .primary{width:100%}.link{border:0;background:transparent;text-decoration:underline;text-underline-offset:4px;padding:9px 0;min-height:42px}.signup .link{display:block;margin:3px auto 0}.error{color:var(--earth);font-size:.9rem;margin-top:9px}.error:empty{display:none}
 .overview{padding:24px 0 25px;border-bottom:1px solid var(--line)}.overview h1{font-size:clamp(40px,7vw,76px);line-height:.98;overflow-wrap:anywhere}.overview h1 em{font-weight:400}.overview p{margin-top:8px}.status{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-top:22px}.progress{max-width:490px;flex:1}.bar{display:block;width:100%;height:11px;margin-top:8px;appearance:none;border:0;border-radius:99px;background:#e7dbd6;overflow:hidden}.bar::-webkit-progress-bar{background:#e7dbd6}.bar::-webkit-progress-value{background:var(--sun)}.bar::-moz-progress-bar{background:var(--sun)}
-.album{padding-top:24px}.album h2{font-size:clamp(36px,5vw,55px);margin-bottom:15px}.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.posture{background:#fff9f6;border:1px solid var(--line);border-radius:18px;padding:14px 16px}.posture-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}.posture h3{font:bold .95rem Inter,Arial,sans-serif}.posture-head span{font-size:.83rem;color:var(--earth);white-space:nowrap}
+.album{padding-top:24px}.album h2{font-size:clamp(36px,5vw,55px);margin-bottom:15px}.rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.posture{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px}.posture-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}.posture h3{font:bold .95rem Inter,Arial,sans-serif}.posture-head span{font-size:.83rem;color:var(--earth);white-space:nowrap}
 .minis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;max-width:355px}.mini{aspect-ratio:2/3;min-width:0;border:0;padding:0;border-radius:8px;background:var(--ink);position:relative;display:grid;place-items:center;overflow:hidden}.mini.locked:before,.locked-face:before{content:'';position:absolute;inset:6%;border:1px solid #f4edeab8;border-radius:10%}.mini .mark{width:28%;height:auto}.mini .photo{width:100%;height:100%;object-fit:cover}.mini:hover{box-shadow:0 3px 9px #1e234645}.back-home{margin-top:10px}
 dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:var(--ink);width:min(92vw,430px);max-height:95dvh;overflow:auto}dialog::backdrop{background:#161831ba;backdrop-filter:blur(3px)}dialog h2{font-size:2rem;margin-bottom:13px}.close{display:block;margin:0 0 4px auto;border:0;background:transparent;min-width:44px;min-height:38px;font-size:1.35rem}.code .primary{width:100%}
+.locked-preview{position:relative;display:grid;align-content:end;isolation:isolate;min-height:clamp(135px,29dvh,245px);padding:17px;margin-bottom:15px;border-radius:14px;overflow:hidden;background:var(--ink);color:var(--paper)}
+.locked-preview img{position:absolute;z-index:-2;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(14px);transform:scale(1.12)}
+.locked-preview::after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(#1e234642,#1e2346f5)}
+.locked-preview p{font-size:.76rem;font-weight:700;margin-bottom:5px}
+.locked-preview h3{font-size:clamp(24px,6vw,32px);line-height:1;margin:0}
 .reveal{background:transparent;text-align:center;color:#fff9f6;padding:8px 8px 13px}.reveal .close{color:#fff}.reveal h2{margin:0 0 10px}.stage{perspective:1000px;margin:0 auto 14px;width:min(100%,325px,calc((100dvh - 174px)*.75))}.flip{display:grid;transform-style:preserve-3d}.flip.animate{animation:turn .8s cubic-bezier(.25,.75,.3,1) both}.locked-face,.unlocked-face{grid-area:1/1;backface-visibility:hidden;border-radius:15px;overflow:hidden}.locked-face{position:relative;display:grid;place-items:center;background:var(--ink);transform:rotateY(180deg)}.locked-face img{width:22%}.unlocked-face{background:var(--paper);color:var(--ink);text-align:left;border:4px solid var(--paper)}.unlocked-face>img{width:100%;aspect-ratio:1/1.02;object-fit:cover;border-radius:11px}.caption{padding:12px}.caption p{font-size:.78rem;font-weight:700;margin-bottom:5px}.caption h3{font-size:clamp(23px,5vw,32px);line-height:1}.reveal .primary{min-width:65%}
 @keyframes turn{from{transform:scale(.63) rotateY(180deg)}to{transform:scale(1) rotateY(360deg)}}
 @media(max-width:690px){.entrance{grid-template-columns:1fr;min-height:0}.cover{height:clamp(185px,49vw,300px);min-height:0}.signup{padding:22px 19px}.signup h1{margin-bottom:22px}.status{display:grid;gap:13px}.progress{max-width:none}.rows{grid-template-columns:1fr}.posture{padding:12px}.minis{max-width:none;gap:7px}.overview{padding-top:12px}}
@@ -54,9 +59,14 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 <details><summary data-text="recovery"></summary><code id="personal-code"></code></details>
 </section>
 </main>
-<dialog class="code" id="code-dialog">
+<dialog class="code" id="code-dialog" aria-labelledby="code-title">
 <button type="button" class="close" data-close aria-label="Fermer / Close">×</button>
-<h2 data-text="haveCode"></h2>
+<h2 id="code-title" data-text="haveCode"></h2>
+<div class="locked-preview" id="locked-preview" hidden>
+<img id="locked-photo" alt="">
+<p id="locked-number"></p>
+<h3 id="locked-mission"></h3>
+</div>
 <form id="code-form"><label class="field"><span data-text="missionCode"></span><input name="code" inputmode="numeric" maxlength="4" autocomplete="off" required autofocus></label><button type="button" class="primary" data-action data-text="unlock"></button><p class="error" role="status" id="code-error"></p></form>
 </dialog>
 <dialog id="reveal" class="reveal">
@@ -93,8 +103,8 @@ const groups = [
   {fr:'Leader Coach',en:'Coaching Leader',start:14,length:3}
 ];
 const translations = {
-  fr:{headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Création en cours…',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code personnel de l’album',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
-  en:{headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Creating your album…',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Personal album code',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
+  fr:{headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Création en cours…',unlocking:'Enregistrement de la carte…',unlockError:'La carte n’a pas pu être enregistrée. Réessaie dans un instant.',legacyAlbum:'Pour ce test, crée un nouvel album afin de synchroniser la carte 01.',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code personnel de l’album',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',wrongCard:'Ce code ne correspond pas à cette carte.',cardNumber:'Carte',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
+  en:{headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Creating your album…',unlocking:'Saving the card…',unlockError:'The card could not be saved. Please try again shortly.',legacyAlbum:'For this test, create a new album to sync card 01.',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Personal album code',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',wrongCard:'This code does not match this card.',cardNumber:'Card',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
 };
 const $ = id => document.getElementById(id);
 const keyName = 'rise-up-demo-v1';
@@ -105,6 +115,7 @@ let albums = memory.albums || {};
 let active = albums[memory.active] ? memory.active : '';
 let restoring = false;
 let viewedCard = null;
+let selectedCard = null;
 let revealStatus = 'detail';
 const t = key => translations[lang][key];
 const title = index => lang === 'fr' ? original.missions[index] : english[index];
@@ -125,6 +136,7 @@ function render() {
   $('entrance').hidden = Boolean(active);
   $('collection').hidden = !active;
   if (active) renderCollection();
+  if ($('code-dialog').open) renderLockedPreview();
   if (viewedCard !== null && $('reveal').open) renderCard(viewedCard);
 }
 
@@ -161,7 +173,7 @@ function renderCollection() {
       photo.alt = '';
       photo.className = owned ? 'photo' : 'mark';
       button.append(photo);
-      button.addEventListener('click', () => owned ? showCard(index, false) : openCode());
+      button.addEventListener('click', () => owned ? showCard(index, false) : openCode(index));
       return button;
     }));
     section.append(heading, grid);
@@ -170,7 +182,17 @@ function renderCollection() {
   $('cards').replaceChildren(...sections);
 }
 
-function openCode() {
+function renderLockedPreview() {
+  $('locked-preview').hidden = selectedCard === null;
+  if (selectedCard === null) return;
+  $('locked-photo').src = assets.cards[selectedCard];
+  $('locked-number').textContent = t('cardNumber') + ' ' + String(selectedCard + 1).padStart(2, '0');
+  $('locked-mission').textContent = title(selectedCard);
+}
+
+function openCode(index = null) {
+  selectedCard = index;
+  renderLockedPreview();
   $('code-form').reset();
   $('code-error').textContent = '';
   $('code-dialog').showModal();
@@ -196,10 +218,16 @@ $('cover').src = assets.cover;
 $('reveal-logo').src = assets.logo;
 $('family').append(new Option('', ''), ...original.families.map(family => new Option(family, family)));
 document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => { lang = button.dataset.lang; save(); render(); }));
-document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => button.closest('dialog').close()));
+document.querySelectorAll('[data-close]').forEach(button => button.addEventListener('click', () => {
+  const dialog = button.closest('dialog');
+  if (!dialog.querySelector('[data-action]:disabled')) dialog.close();
+}));
+$('code-dialog').addEventListener('cancel', event => {
+  if ($('code-form').querySelector('[data-action]:disabled')) event.preventDefault();
+});
 $('toggle').addEventListener('click', () => { restoring = !restoring; $('restore-error').textContent = ''; render(); });
 $('home').addEventListener('click', () => { active = ''; restoring = false; save(); render(); });
-$('enter-code').addEventListener('click', openCode);
+$('enter-code').addEventListener('click', () => openCode());
 function bindFormAction(id, action) {
   const form = $(id);
   const run = () => action(form);
@@ -237,12 +265,17 @@ bindFormAction('create', async form => {
       body: JSON.stringify({firstName: first, lastName: last, jobFamily: family})
     });
     if (response.status !== 201) throw new Error('Registration failed');
-    const {itemId} = await response.json();
-    if (!Number.isSafeInteger(itemId) || itemId <= 0) throw new Error('Invalid registration ID');
+    const {itemId, albumToken} = await response.json();
+    if (!Number.isSafeInteger(itemId) || itemId <= 0 || typeof albumToken !== 'string') throw new Error('Invalid registration ID');
 
-    const random = crypto.getRandomValues(new Uint32Array(2));
-    active = Array.from(random, value => value.toString(16).padStart(8, '0')).join('').toUpperCase();
-    albums[active] = {first, last, family, itemId, cards:[]};
+    const random = new Uint32Array(1);
+    let albumCode;
+    do {
+      crypto.getRandomValues(random);
+      albumCode = String(random[0] % 1000000).padStart(6, '0');
+    } while (Object.hasOwn(albums, albumCode));
+    active = albumCode;
+    albums[active] = {first, last, family, itemId, albumToken, cards:[]};
     form.reset();
     save();
     render();
@@ -261,12 +294,42 @@ bindFormAction('restore', form => {
   $('restore-error').textContent = '';
   save(); render();
 });
-bindFormAction('code-form', form => {
+bindFormAction('code-form', async form => {
+  const button = form.querySelector('[data-action]');
+  if (button.disabled) return;
   const code = new FormData(form).get('code').trim();
   const index = missionCodes.indexOf(code);
   if (index === -1) { $('code-error').textContent = t('wrong'); return; }
-  const cards = albums[active].cards;
+  if (selectedCard !== null && selectedCard !== index) {
+    $('code-error').textContent = t('wrongCard');
+    return;
+  }
+  const album = albums[active];
+  const cards = album.cards;
   if (cards.includes(index)) { $('code-error').textContent = t('already'); return; }
+  if (index === 0) {
+    if (!album.albumToken) {
+      $('code-error').textContent = t('legacyAlbum');
+      return;
+    }
+    button.disabled = true;
+    $('code-error').textContent = t('unlocking');
+    try {
+      const response = await fetch('/.netlify/functions/unlock', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({code, itemId: album.itemId, albumToken: album.albumToken})
+      });
+      if (response.status !== 200 || (await response.json())?.ok !== true) {
+        throw new Error('Card update failed');
+      }
+    } catch {
+      $('code-error').textContent = t('unlockError');
+      return;
+    } finally {
+      button.disabled = false;
+    }
+  }
   cards.push(index);
   save();
   $('code-dialog').close();
