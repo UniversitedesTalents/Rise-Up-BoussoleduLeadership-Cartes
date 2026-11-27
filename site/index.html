@@ -93,8 +93,8 @@ const groups = [
   {fr:'Leader Coach',en:'Coaching Leader',start:14,length:3}
 ];
 const translations = {
-  fr:{headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code personnel de l’album',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
-  en:{headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Personal album code',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
+  fr:{headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Création en cours…',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code personnel de l’album',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
+  en:{headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Creating your album…',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Personal album code',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
 };
 const $ = id => document.getElementById(id);
 const keyName = 'rise-up-demo-v1';
@@ -214,7 +214,9 @@ function bindFormAction(id, action) {
     run();
   });
 }
-bindFormAction('create', form => {
+bindFormAction('create', async form => {
+  const button = form.querySelector('[data-action]');
+  if (button.disabled) return;
   const values = new FormData(form);
   const first = values.get('first').trim();
   const last = values.get('last').trim();
@@ -224,11 +226,32 @@ bindFormAction('create', form => {
     form.elements.namedItem(!first ? 'first' : !last ? 'last' : 'family').focus();
     return;
   }
-  const random = crypto.getRandomValues(new Uint32Array(2));
-  active = Array.from(random, value => value.toString(16).padStart(8, '0')).join('').toUpperCase();
-  albums[active] = {first, last, family, cards:[]};
-  form.reset();
-  save(); render();
+  const toggle = $('toggle');
+  button.disabled = true;
+  toggle.disabled = true;
+  $('create-error').textContent = t('registering');
+  try {
+    const response = await fetch('/.netlify/functions/register', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({firstName: first, lastName: last, jobFamily: family})
+    });
+    if (response.status !== 201) throw new Error('Registration failed');
+    const {itemId} = await response.json();
+    if (!Number.isSafeInteger(itemId) || itemId <= 0) throw new Error('Invalid registration ID');
+
+    const random = crypto.getRandomValues(new Uint32Array(2));
+    active = Array.from(random, value => value.toString(16).padStart(8, '0')).join('').toUpperCase();
+    albums[active] = {first, last, family, itemId, cards:[]};
+    form.reset();
+    save();
+    render();
+  } catch {
+    $('create-error').textContent = t('registerError');
+  } finally {
+    button.disabled = false;
+    toggle.disabled = false;
+  }
 });
 bindFormAction('restore', form => {
   const code = new FormData(form).get('key').trim().toUpperCase();
