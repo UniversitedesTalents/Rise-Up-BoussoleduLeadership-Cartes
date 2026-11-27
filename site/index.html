@@ -61,13 +61,13 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 </main>
 <dialog class="code" id="code-dialog" aria-labelledby="code-title">
 <button type="button" class="close" data-close aria-label="Fermer / Close">×</button>
-<h2 id="code-title" data-text="haveCode"></h2>
+<h2 id="code-title" tabindex="-1" autofocus data-text="haveCode"></h2>
 <div class="locked-preview" id="locked-preview" hidden>
 <img id="locked-photo" alt="">
 <p id="locked-number"></p>
 <h3 id="locked-mission"></h3>
 </div>
-<form id="code-form"><label class="field"><span data-text="missionCode"></span><input name="code" inputmode="numeric" maxlength="4" autocomplete="off" required autofocus></label><button type="button" class="primary" data-action data-text="unlock"></button><p class="error" role="status" id="code-error"></p></form>
+<form id="code-form"><label class="field"><span data-text="missionCode"></span><input name="code" inputmode="numeric" maxlength="4" autocomplete="off" required></label><button type="button" class="primary" data-action data-text="unlock"></button><p class="error" role="status" id="code-error"></p></form>
 </dialog>
 <dialog id="reveal" class="reveal">
 <button type="button" class="close" data-close aria-label="Fermer / Close">×</button>
