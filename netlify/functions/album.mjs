@@ -60,7 +60,7 @@ export default async function handle(request) {
           INSERT INTO rise_devices (token_hash, album_id)
           SELECT ${hash(token)}, id FROM inserted RETURNING album_id
         `;
-        if (!created.length) return reply({error:'recover_required'}, 409);
+        if (!created.length) return reply({error:'album_exists'}, 409);
         return reply({token, album:{id, first, last, family, resort, cards:[]}}, 201);
       }
       case 'resume': {
@@ -98,31 +98,20 @@ export default async function handle(request) {
         await sql`INSERT INTO rise_cards (album_id, card) VALUES (${album.id}, ${card}) ON CONFLICT DO NOTHING`;
         return reply({card, album:await loadAlbum(sql, data.token)});
       }
-      case 'recover': {
-        const code = typeof data.code === 'string' ? data.code.replace(/[\s-]/g, '').toUpperCase() : '';
-        if (!/^[0-9A-F]{12}$/.test(code)) return reply({error:'invalid_code'}, 400);
-        const token = freshToken();
-        const inserted = await sql`
-          WITH consumed AS (
-            DELETE FROM rise_recovery WHERE code_hash = ${hash(code)} AND expires_at > now()
-            RETURNING album_id
-          )
-          INSERT INTO rise_devices (token_hash, album_id)
-          SELECT ${hash(token)}, album_id FROM consumed RETURNING album_id
-        `;
-        return inserted.length
-          ? reply({token, album:await loadAlbum(sql, token)})
-          : reply({error:'invalid_code'}, 400);
-      }
       case 'admin-search': {
         const query = typeof data.query === 'string' ? normalize(data.query).slice(0, 100) : '';
+        const family = typeof data.family === 'string' ? normalize(data.family).slice(0,120) : '';
+        const resort = typeof data.resort === 'string' ? normalize(data.resort).slice(0,120) : '';
         const offset = Number.isSafeInteger(data.offset) && data.offset >= 0 ? data.offset : 0;
         const albums = await sql`
           SELECT a.id, a.first_name AS first, a.last_name AS last, a.family, a.resort,
             COALESCE((SELECT json_agg(json_build_object('card', c.card, 'date', c.unlocked_at) ORDER BY c.card)
               FROM rise_cards c WHERE c.album_id = a.id), '[]'::json) AS progress
-          FROM rise_albums a WHERE ${query} = '' OR strpos(lower(a.first_name || ' ' || a.last_name), ${query}) > 0
-          OR strpos(lower(a.last_name || ' ' || a.first_name), ${query}) > 0
+          FROM rise_albums a
+          WHERE (${query} = '' OR strpos(lower(a.first_name || ' ' || a.last_name), ${query}) > 0
+            OR strpos(lower(a.last_name || ' ' || a.first_name), ${query}) > 0)
+          AND (${family} = '' OR strpos(lower(a.family), ${family}) > 0)
+          AND (${resort} = '' OR strpos(lower(a.resort), ${resort}) > 0)
           ORDER BY lower(a.last_name), lower(a.first_name), a.id LIMIT 31 OFFSET ${offset}
         `;
         return reply({albums:albums.slice(0, 30), nextOffset:albums.length > 30 ? offset + 30 : null});
@@ -130,7 +119,7 @@ export default async function handle(request) {
       case 'admin-export': {
         const rows = await sql`
           SELECT a.first_name AS first, a.last_name AS last, a.family, a.resort,
-            (SELECT count(*) FROM rise_cards c WHERE c.album_id = a.id) AS cards
+            ARRAY(SELECT c.card FROM rise_cards c WHERE c.album_id = a.id ORDER BY c.card) AS cards
           FROM rise_albums a ORDER BY lower(a.last_name), lower(a.first_name), a.id
         `;
         const {makeWorkbook} = await import('./lib/documents.mjs');
@@ -139,20 +128,6 @@ export default async function handle(request) {
           'Content-Type':'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
           'Cache-Control':'no-store', 'Content-Disposition':'attachment; filename="Rise-Up-Participants.xlsx"'
         }});
-      }
-      case 'admin-code': {
-        if (typeof data.id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.id)) {
-          return reply({error:'invalid'}, 400);
-        }
-        const code = randomBytes(6).toString('hex').toUpperCase();
-        const rows = await sql`
-          INSERT INTO rise_recovery (album_id, code_hash, expires_at)
-          SELECT id, ${hash(code)}, now() + interval '15 minutes' FROM rise_albums WHERE id = ${data.id}
-          ON CONFLICT (album_id) DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at
-          RETURNING expires_at
-        `;
-        return rows.length ? reply({code:code.match(/.{4}/g).join('-'), expiresAt:rows[0].expires_at})
-          : reply({error:'not_found'}, 404);
       }
       default:
         return reply({error:'unknown_action'}, 400);

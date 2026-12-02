@@ -36,6 +36,7 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 #certificates-dialog{width:min(calc(100% - 24px),500px);border:1px solid var(--line);padding:clamp(16px,5vw,26px)}#certificates-dialog h2{margin:0 36px 2px 0}#certificate-total{margin:0 0 15px;color:var(--earth);font-size:.875rem}.certificate-list{display:grid;grid-template-columns:1fr;gap:9px}.certificate-list .certificate-tile{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dcd0ca;border-radius:14px;background:#faf6f0;color:var(--ink);cursor:pointer}.certificate-tile strong{font-family:Newsreader,Georgia,serif;font-size:1.22rem;line-height:1.08}.certificate-tile small{margin-top:4px;font-size:.8rem}.certificate-list .final-award{color:#fff7eb;background:#1e2346;border-color:#1e2346}.award-mark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#ffc400;color:#1e2346}.award-note{margin:6px 10px 3px;padding:8px 10px;border-left:2px solid #9d432c;font-size:.86rem}.award-note:not([hidden]){display:block}.certificate-tile:focus-visible{outline-offset:2px}@media(max-width:480px){.album-actions{display:grid;grid-template-columns:1fr}.album-actions button{width:100%}}
 .profile-summary{margin:0 0 20px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#faf6f0;font-family:Inter,Arial,sans-serif}.profile-summary div{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:8px;align-items:baseline;padding:10px 0}.profile-summary div+div{border-top:1px solid var(--line)}.profile-summary dt{font-size:.875rem}.profile-summary dt::after{content:" :"}html[lang=en] .profile-summary dt::after{content:":"}.profile-summary dd{margin:0;overflow-wrap:anywhere}.profile-summary div:nth-child(-n+2) dd{font-weight:700}
 .award-title{display:block;font:400 1.22rem/1.12 Newsreader,Georgia,serif}.certificate-tile .award-title strong{display:inline;font:700 1em/1.12 Newsreader,Georgia,serif}.award-title em{font-weight:400}.final-award .award-title em{color:#ffc400}.tridents .celebration-star{width:22px;height:22px;border-radius:0;background:#ffc400;clip-path:polygon(50% 0%,62% 34%,100% 50%,62% 64%,50% 100%,37% 64%,0% 50%,37% 34%)}.tridents .celebration-star:nth-child(even){width:14px;height:14px;background:#fff5cb}
+.certificate-udt{display:block;width:56px;height:56px;object-fit:contain;margin:6px auto 0}
 </style>
 </head>
 <body>
@@ -54,12 +55,6 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 <button type="button" class="primary" data-action data-text="create"></button>
 <p class="error" id="create-error" role="status"></p>
 </form>
-<form id="restore" hidden>
-<label class="field"><span data-text="albumCode"></span><input name="key" autocomplete="off" autocapitalize="characters" maxlength="20" required></label>
-<button type="button" class="primary" data-action data-text="open"></button>
-<p class="error" id="restore-error" role="status"></p>
-</form>
-<button class="link" id="toggle"></button>
 <a class="admin-link" href="/admin/" data-text="adminLink">Espace admin</a>
 </div>
 </section>
@@ -125,6 +120,7 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 <p id="certificate-name" class="certificate-name"></p>
 <p id="certificate-body"></p>
 <p class="certificate-signature">The UdT Team</p>
+<img class="certificate-udt" src="/assets/udt-logo.webp" alt="Université des Talents · Club Med" width="56" height="56">
 </div>
 <button type="button" id="download-certificate" class="primary" data-text="downloadPdf"></button>
 <p class="error" id="certificate-status" role="status"></p>
@@ -154,8 +150,8 @@ const groups = [
   {fr:'Leader Coach',en:'Coaching Leader',start:14,length:3}
 ];
 const translations = {
-  fr:{profile:'Mes informations personnelles',profileJob:'Métier',editResort:'Modifier le resort',chooseResort:'Sélectionner un resort',otherResort:'Autre resort',resortName:'Nom du resort',certificatePrefix:'Certificat',finalAward:'Certificat final',currentResort:'Resort actuel',saveProfile:'Enregistrer le resort',savedProfile:'Ton resort a été mis à jour.',profileError:'Le resort n’a pas pu être enregistré.',resortRequired:'Renseigne ton resort actuel.',certificates:'Mes certificats',earned:'Disponible',pending:'À débloquer',downloadPdf:'Télécharger le PDF',downloadError:'Le téléchargement a échoué. Réessaie dans un instant.',adminLink:'Espace admin',headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Création en cours…',recoverRequired:'Un album existe déjà. Contacte l’équipe pour obtenir un code de récupération.',invalidRecovery:'Ce code est invalide ou a expiré.',unlocking:'Enregistrement de la carte…',unlockError:'La carte n’a pas pu être enregistrée. Réessaie dans un instant.',legacyAlbum:'Pour ce test, crée un nouvel album afin de synchroniser la carte 01.',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code de récupération fourni par l’équipe',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',wrongCard:'Ce code ne correspond pas à cette carte.',cardNumber:'Carte',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
-  en:{profile:'My personal information',profileJob:'Job family',editResort:'Change resort',chooseResort:'Select a resort',otherResort:'Other resort',resortName:'Resort name',certificatePrefix:'Certificate',finalAward:'Final certificate',currentResort:'Current resort',saveProfile:'Save resort',savedProfile:'Your resort has been updated.',profileError:'Your resort could not be saved.',resortRequired:'Enter your current resort.',certificates:'My certificates',earned:'Available',pending:'Locked',downloadPdf:'Download PDF',downloadError:'The download failed. Try again shortly.',adminLink:'Admin area',headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Creating your album…',recoverRequired:'An album already exists. Ask the team for a recovery code.',invalidRecovery:'This code is invalid or has expired.',unlocking:'Saving the card…',unlockError:'The card could not be saved. Please try again shortly.',legacyAlbum:'For this test, create a new album to sync card 01.',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Recovery code from the team',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',wrongCard:'This code does not match this card.',cardNumber:'Card',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
+  fr:{profile:'Mes informations personnelles',profileJob:'Métier',editResort:'Modifier le resort',chooseResort:'Sélectionner un resort',otherResort:'Autre resort',resortName:'Nom du resort',certificatePrefix:'Certificat',finalAward:'Certificat final',currentResort:'Resort actuel',saveProfile:'Enregistrer le resort',savedProfile:'Ton resort a été mis à jour.',profileError:'Le resort n’a pas pu être enregistré.',resortRequired:'Renseigne ton resort actuel.',certificates:'Mes certificats',earned:'Disponible',pending:'À débloquer',downloadPdf:'Télécharger le PDF',downloadError:'Le téléchargement a échoué. Réessaie dans un instant.',adminLink:'Espace admin',headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Ouverture de ton album…',unlocking:'Enregistrement de la carte…',unlockError:'La carte n’a pas pu être enregistrée. Réessaie dans un instant.',legacyAlbum:'Pour ce test, crée un nouvel album afin de synchroniser la carte 01.',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Accéder à mon album',existingAlbum:'Un album existe déjà avec ces informations. Ouvre-le depuis le navigateur utilisé lors de sa création.',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',wrongCard:'Ce code ne correspond pas à cette carte.',cardNumber:'Carte',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
+  en:{profile:'My personal information',profileJob:'Job family',editResort:'Change resort',chooseResort:'Select a resort',otherResort:'Other resort',resortName:'Resort name',certificatePrefix:'Certificate',finalAward:'Final certificate',currentResort:'Current resort',saveProfile:'Save resort',savedProfile:'Your resort has been updated.',profileError:'Your resort could not be saved.',resortRequired:'Enter your current resort.',certificates:'My certificates',earned:'Available',pending:'Locked',downloadPdf:'Download PDF',downloadError:'The download failed. Try again shortly.',adminLink:'Admin area',headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Opening your album…',unlocking:'Saving the card…',unlockError:'The card could not be saved. Please try again shortly.',legacyAlbum:'For this test, create a new album to sync card 01.',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Access my album',existingAlbum:'An album already exists with these details. Open it in the browser you used to create it.',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',wrongCard:'This code does not match this card.',cardNumber:'Card',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
 };
 const $ = id => document.getElementById(id);
 const keyName = 'rise-up-database-v1';
@@ -165,7 +161,6 @@ let lang = memory.lang === 'en' ? 'en' : 'fr';
 let albums = memory.albums || {};
 let remembered = albums[memory.active] ? memory.active : '';
 let active = remembered;
-let restoring = false;
 let viewedCard = null;
 let selectedCard = null;
 let revealStatus = 'detail';
@@ -182,10 +177,7 @@ function render() {
   document.querySelectorAll('[data-lang]').forEach(button => { button.setAttribute('aria-pressed', String(button.dataset.lang === lang)); });
   $('family').options[0].textContent = t('choose');
   resortForms.forEach(renderResortOptions);
-  $('toggle').textContent = restoring ? t('create') : t('restore');
   $('create-error').textContent = '';
-  $('create').hidden = restoring;
-  $('restore').hidden = !restoring;
   $('entrance').hidden = Boolean(active);
   $('collection').hidden = !active;
   if (active) renderCollection();
@@ -452,8 +444,7 @@ document.querySelectorAll('[data-close]').forEach(button => button.addEventListe
 $('code-dialog').addEventListener('cancel', event => {
   if ($('code-form').querySelector('[data-action]:disabled')) event.preventDefault();
 });
-$('toggle').addEventListener('click', () => { restoring = !restoring; $('restore-error').textContent = ''; render(); });
-$('home').addEventListener('click', () => { active = ''; restoring = false; save(); render(); });
+$('home').addEventListener('click', () => { active = ''; save(); render(); });
 $('enter-code').addEventListener('click', () => openCode());
 function bindFormAction(id, action) {
   const form = $(id);
@@ -485,7 +476,6 @@ const normalizeIdentity = value => value.normalize('NFKC').trim().replace(/\s+/g
 function activate(album, token) {
   albums[album.id] = {...album, token};
   active = remembered = album.id;
-  restoring = false;
   save();
   render();
 }
@@ -533,23 +523,15 @@ bindFormAction('create', async form => {
     return;
   }
   button.disabled = true;
-  $('toggle').disabled = true;
   $('create-error').textContent = t('registering');
   try {
     const {album, token} = await albumRequest('register', profile);
     form.reset();
     activate(album, token);
   } catch (error) {
-    if (error.message === 'recover_required') {
-      restoring = true;
-      render();
-      $('restore-error').textContent = t('recoverRequired');
-    } else {
-      $('create-error').textContent = t('registerError');
-    }
+    $('create-error').textContent = t(error.message === 'album_exists' ? 'existingAlbum' : 'registerError');
   } finally {
     button.disabled = false;
-    $('toggle').disabled = false;
   }
 });
 
@@ -575,25 +557,6 @@ bindFormAction('profile-form', async form => {
   } catch {
     $('profile-status').textContent = t('profileError');
   } finally { button.disabled = false; }
-});
-
-bindFormAction('restore', async form => {
-  const button = form.querySelector('[data-action]');
-  if (button.disabled) return;
-  button.disabled = true;
-  $('toggle').disabled = true;
-  $('restore-error').textContent = '';
-  try {
-    const code = new FormData(form).get('key');
-    const {album, token} = await albumRequest('recover', {code});
-    form.reset();
-    activate(album, token);
-  } catch (error) {
-    $('restore-error').textContent = t(error.message === 'invalid_code' ? 'invalidRecovery' : 'registerError');
-  } finally {
-    button.disabled = false;
-    $('toggle').disabled = false;
-  }
 });
 
 bindFormAction('code-form', async form => {

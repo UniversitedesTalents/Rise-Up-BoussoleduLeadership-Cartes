@@ -22,8 +22,6 @@ button:disabled{opacity:.55;cursor:wait}
 :focus-visible{outline:3px solid var(--earth);outline-offset:3px}
 .back{display:inline-block;color:var(--ink);margin-bottom:26px;text-underline-offset:.2em}
 article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,25px);margin:14px 0}
-output{display:block;color:var(--earth);font-weight:700;overflow-wrap:anywhere}
-output:not(:empty){margin-top:12px}
 #status{font-style:italic}
 .admin-header{display:flex;align-items:start;justify-content:space-between;gap:12px}
 .languages{display:flex;border:1px solid var(--ink);border-radius:99px;padding:3px}
@@ -40,6 +38,10 @@ output:not(:empty){margin-top:12px}
 <input id="secret" type="password" required autocomplete="off">
 <label for="query" data-text="query">Nom ou prénom du collector (facultatif)</label>
 <input id="query" maxlength="100">
+<label for="family-filter" data-text="filterFamily">Rechercher par métier</label>
+<input id="family-filter" maxlength="120">
+<label for="resort-filter" data-text="filterResort">Rechercher par resort</label>
+<input id="resort-filter" maxlength="120">
 <div class="admin-actions">
 <button type="submit" data-text="show">Afficher les participants</button>
 <button type="button" id="export" hidden data-text="export">Télécharger Excel</button>
@@ -50,10 +52,11 @@ output:not(:empty){margin-top:12px}
 <button type="button" id="more" hidden data-text="more">Afficher plus de participants</button>
 </main>
 <script type="module">
+import {missions,englishMissions} from "/assets/missions.mjs";
 const $ = id => document.getElementById(id);
 const translations = {
-  fr:{export:'Télécharger Excel',title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Nom ou prénom du collector (facultatif)',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',generate:'Générer un code de récupération',expires:'Valable jusqu’à',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
-  en:{export:'Download Excel',title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Collector’s first or last name (optional)',show:'Show participants',more:'Show more participants',cards:'cards',generate:'Generate a recovery code',expires:'Valid until',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
+  fr:{filterFamily:'Rechercher par métier',filterResort:'Rechercher par resort',export:'Télécharger Excel',title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Nom ou prénom du collector (facultatif)',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
+  en:{filterFamily:'Search by job family',filterResort:'Search by resort',export:'Download Excel',title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Collector’s first or last name (optional)',show:'Show participants',more:'Show more participants',cards:'cards',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
 };
 let lang = 'fr';
 try {
@@ -66,17 +69,6 @@ const formatDate = value => new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'e
   dateStyle:'short', timeStyle:'short', timeZone:'Europe/Paris'
 }).format(new Date(value));
 const text = (tag, value) => Object.assign(document.createElement(tag), {textContent:value});
-const missions = ["Connaître ses rôles et missions", "Découvrir le cadre et la vision de la Boussole du Leadership", "Connaître la promesse client et ses enjeux", "Comprendre la force de l'intention", "Passer une consigne", "Maîtriser la promesse employeur et les outils de l'ECM", "Intégrer les 3 dimensions de la communication", "Communiquer de manière positive et congruente (AIP)", "Savoir féliciter", "Écoute active et questionnement – Niveau 1", "Connaître ses leviers de motivation", "Conscientiser les enjeux psycho-sociaux", "Recevoir et donner un feed-back client", "Reconnaître et assumer ses erreurs", "Connaître les phases de l'apprentissage", "Recevoir et donner un feed-back people", "Découvrir le rôle du Gentle Trainer"];
-const englishMissions = [
-  'Understand your roles and responsibilities', 'Discover the Leadership Compass framework and vision',
-  'Understand the guest promise and what it entails', 'Understand the power of intention', 'Give an instruction',
-  'Master the employer promise and ECM tools', 'Apply the three dimensions of communication',
-  'Communicate positively and congruently (AIP)', 'Learn how to congratulate others', 'Active listening and questioning – Level 1',
-  'Identify what motivates you', 'Build awareness of psychosocial risks', 'Receive and give guest feedback',
-  'Acknowledge and own your mistakes', 'Understand the stages of learning', 'Receive and give feedback to team members',
-  'Discover the Gentle Trainer role'
-];
-const recoveryByAlbum = new Map();
 async function request(action, payload, download = false) {
   const response = await fetch('/.netlify/functions/album', {
     method:'POST',
@@ -93,30 +85,11 @@ function showAlbum(album) {
   const progress = text('p', [album.family, album.resort].filter(Boolean).join(' · ') + ' · ' + album.progress.length + '/17 ' + t('cards'));
   const details = document.createElement('ul');
   details.append(...album.progress.map(({card,date}) => text('li', (lang === 'fr' ? missions : englishMissions)[card - 1] + ' · ' + formatDate(date))));
-  const output = document.createElement('output');
-  output.setAttribute('aria-live','polite');
-  const recovery = recoveryByAlbum.get(album.id);
-  if (recovery) output.textContent = recovery.code + ' · ' + t('expires') + ' ' + formatDate(recovery.expiresAt);
-  const button = text('button',t('generate'));
-  button.addEventListener('click', async () => {
-    button.disabled = true;
-    output.textContent = '';
-    try {
-      const {code,expiresAt} = await request('admin-code',{id:album.id});
-      recoveryByAlbum.set(album.id,{code, expiresAt});
-      if (output.isConnected) output.textContent = code + ' · ' + t('expires') + ' ' + formatDate(expiresAt);
-      else renderLanguage();
-    } catch (error) {
-      output.textContent = t(error.message === 'invalid' ? 'invalid' : 'unavailable');
-    } finally {
-      button.disabled = false;
-    }
-  });
-  article.append(label, progress, details, button, output);
+  article.append(label, progress, details);
   return article;
 }
 
-let currentQuery = '';
+let currentFilters = {};
 let nextOffset = null;
 let visibleAlbums = [];
 let statusKey = '';
@@ -144,7 +117,7 @@ async function loadParticipants(append) {
   if (submit.disabled) return;
   submit.disabled = more.disabled = true;
   if (!append) {
-    currentQuery = $('query').value;
+    currentFilters = {query:$('query').value, family:$('family-filter').value, resort:$('resort-filter').value};
     visibleAlbums = [];
     $('results').replaceChildren();
     more.hidden = true;
@@ -154,7 +127,7 @@ async function loadParticipants(append) {
   $('status').textContent = t(statusKey);
   try {
     const {albums, nextOffset:following} = await request('admin-search', {
-      query:currentQuery, offset:append ? nextOffset : 0
+      ...currentFilters, offset:append ? nextOffset : 0
     });
     $('export').hidden = false;
     visibleAlbums.push(...albums);
