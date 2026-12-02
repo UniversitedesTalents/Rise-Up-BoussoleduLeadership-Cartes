@@ -28,14 +28,13 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 @keyframes turn{from{transform:scale(.63) rotateY(180deg)}to{transform:scale(1) rotateY(360deg)}}
 @media(max-width:690px){.entrance{grid-template-columns:1fr;min-height:0}.cover{height:clamp(185px,49vw,300px);min-height:0}.signup{padding:22px 19px}.signup h1{margin-bottom:22px}.status{display:grid;gap:13px}.progress{max-width:none}.rows{grid-template-columns:1fr}.posture{padding:12px}.minis{max-width:none;gap:7px}.overview{padding-top:12px}}
 @media(prefers-reduced-motion:reduce){.flip.animate{animation:none}}
-.welcome{display:grid;grid-template-columns:minmax(0,1fr) clamp(90px,18vw,180px);gap:clamp(10px,3vw,32px);align-items:center}
-.welcome-brand{width:100%;height:auto;justify-self:end}
 .admin-link{display:inline-block;margin-top:12px;color:var(--ink);font-size:.875rem;text-underline-offset:.2em}
-@media(max-width:450px){.welcome{grid-template-columns:minmax(0,1fr) clamp(76px,24vw,105px)}.welcome h1{font-size:clamp(32px,9vw,44px)}}
+.brand-lockup{display:flex;align-items:center;gap:clamp(8px,2vw,14px);min-width:0}.udt-brand{width:clamp(36px,11vw,56px);height:auto}.languages{flex-shrink:0}
+@media(max-width:450px){.overview h1{font-size:clamp(30px,8.5vw,41px)}}
 </style>
 </head>
 <body>
-<header><span class="brand">Rise Up</span><nav class="languages" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></nav></header>
+<header><div class="brand-lockup"><span class="brand">Rise Up</span><img class="udt-brand" src="/assets/udt-logo.webp" alt="Université des Talents · Club Med" width="500" height="500"></div><nav class="languages" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></nav></header>
 <main>
 <section class="entrance" id="entrance">
 <img class="cover" id="cover" alt="">
@@ -58,7 +57,7 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 </div>
 </section>
 <section id="collection" hidden>
-<div class="overview"><div class="welcome"><div><h1 id="greeting"></h1><p data-text="tagline"></p></div><img class="welcome-brand" src="/assets/udt-logo.webp" alt="Université des Talents · Club Med" width="500" height="500"></div><div class="status"><div class="progress"><label id="count" for="progress"></label><progress id="progress" class="bar" max="17" value="0"></progress></div><button id="enter-code" class="primary" data-text="haveCode"></button></div></div>
+<div class="overview"><h1 id="greeting"></h1><p data-text="tagline"></p><div class="status"><div class="progress"><label id="count" for="progress"></label><progress id="progress" class="bar" max="17" value="0"></progress></div><button id="enter-code" class="primary" data-text="haveCode"></button></div></div>
 <div class="album"><h2 data-text="collection"></h2><div id="cards" class="rows"></div></div>
 <button class="link back-home" id="home" data-text="home"></button>
 
@@ -145,7 +144,8 @@ function renderCollection() {
   const profile = albums[active];
   const name = document.createElement('em');
   name.textContent = profile.first;
-  $('greeting').replaceChildren(t('hello') + ' ', name, ' !');
+  name.append(document.createTextNode(lang === 'fr' ? '\u202f!' : '!'));
+  $('greeting').replaceChildren(t('hello') + ' ', name);
   const n = profile.cards.length;
   $('count').textContent = lang === 'fr' ? n + (n > 1 ? ' cartes sur 17' : ' carte sur 17') : n + ' of 17 cards';
   $('progress').value = n;

@@ -25,54 +25,85 @@ article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,2
 output{display:block;color:var(--earth);font-weight:700;overflow-wrap:anywhere}
 output:not(:empty){margin-top:12px}
 #status{font-style:italic}
+.admin-header{display:flex;align-items:start;justify-content:space-between;gap:12px}
+.languages{display:flex;border:1px solid var(--ink);border-radius:99px;padding:3px}
+.languages button{min-height:32px;padding:4px 10px;border-radius:99px;background:transparent;font-size:.85rem}
+.languages button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 </style>
 <main>
-<a class="back" href="/">Retour à l’accueil</a>
+<div class="admin-header"><a class="back" href="/" data-text="back">Retour à l’accueil</a><nav class="languages" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></nav></div>
 <p class="brand">Rise Up</p>
-<h1>Espace admin</h1>
+<h1 data-text="heading">Espace admin</h1>
 <form id="search">
-<label for="secret">Clé d’accès admin</label>
+<label for="secret" data-text="secret">Clé d’accès admin</label>
 <input id="secret" type="password" required autocomplete="off">
-<label for="query">Nom ou prénom (facultatif)</label>
+<label for="query" data-text="query">Nom ou prénom du collector (facultatif)</label>
 <input id="query" maxlength="100">
-<button>Afficher les participants</button>
+<button data-text="show">Afficher les participants</button>
 </form>
 <p id="status" role="status"></p>
 <div id="results"></div>
-<button type="button" id="more" hidden>Afficher plus de participants</button>
+<button type="button" id="more" hidden data-text="more">Afficher plus de participants</button>
 </main>
 <script type="module">
 const $ = id => document.getElementById(id);
-const dateFormat = new Intl.DateTimeFormat('fr-FR', {dateStyle:'short', timeStyle:'short', timeZone:'Europe/Paris'});
+const translations = {
+  fr:{title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Nom ou prénom du collector (facultatif)',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',generate:'Générer un code de récupération',expires:'Valable jusqu’à',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
+  en:{title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Collector’s first or last name (optional)',show:'Show participants',more:'Show more participants',cards:'cards',generate:'Generate a recovery code',expires:'Valid until',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
+};
+let lang = 'fr';
+try {
+  const preferred = localStorage.getItem('rise-up-admin-language') ||
+    JSON.parse(localStorage.getItem('rise-up-database-v1') || '{}').lang;
+  lang = preferred === 'en' ? 'en' : 'fr';
+} catch {}
+const t = key => translations[lang][key];
+const formatDate = value => new Intl.DateTimeFormat(lang === 'fr' ? 'fr-FR' : 'en-GB', {
+  dateStyle:'short', timeStyle:'short', timeZone:'Europe/Paris'
+}).format(new Date(value));
 const text = (tag, value) => Object.assign(document.createElement(tag), {textContent:value});
 const missions = ["Connaître ses rôles et missions", "Découvrir le cadre et la vision de la Boussole du Leadership", "Connaître la promesse client et ses enjeux", "Comprendre la force de l'intention", "Passer une consigne", "Maîtriser la promesse employeur et les outils de l'ECM", "Intégrer les 3 dimensions de la communication", "Communiquer de manière positive et congruente (AIP)", "Savoir féliciter", "Écoute active et questionnement – Niveau 1", "Connaître ses leviers de motivation", "Conscientiser les enjeux psycho-sociaux", "Recevoir et donner un feed-back client", "Reconnaître et assumer ses erreurs", "Connaître les phases de l'apprentissage", "Recevoir et donner un feed-back people", "Découvrir le rôle du Gentle Trainer"];
+const englishMissions = [
+  'Understand your roles and responsibilities', 'Discover the Leadership Compass framework and vision',
+  'Understand the guest promise and what it entails', 'Understand the power of intention', 'Give an instruction',
+  'Master the employer promise and ECM tools', 'Apply the three dimensions of communication',
+  'Communicate positively and congruently (AIP)', 'Learn how to congratulate others', 'Active listening and questioning – Level 1',
+  'Identify what motivates you', 'Build awareness of psychosocial risks', 'Receive and give guest feedback',
+  'Acknowledge and own your mistakes', 'Understand the stages of learning', 'Receive and give feedback to team members',
+  'Discover the Gentle Trainer role'
+];
+const recoveryByAlbum = new Map();
 async function request(action, payload) {
   const response = await fetch('/.netlify/functions/album', {
     method:'POST',
     headers:{'Content-Type':'application/json', Authorization:'Bearer ' + $('secret').value},
     body:JSON.stringify({action,...payload})
   });
-  if (!response.ok) throw new Error(response.status === 401 ? 'Clé d’accès incorrecte.' : 'Action indisponible. Réessaie dans un instant.');
+  if (!response.ok) throw new Error(response.status === 401 ? 'invalid' : 'unavailable');
   return response.json();
 }
 
 function showAlbum(album) {
   const article = document.createElement('article');
   const label = text('h2', album.first + ' ' + album.last);
-  const progress = text('p', album.family + ' · ' + album.progress.length + '/17 cartes');
+  const progress = text('p', album.family + ' · ' + album.progress.length + '/17 ' + t('cards'));
   const details = document.createElement('ul');
-  details.append(...album.progress.map(({card,date}) => text('li', missions[card - 1] + ' · ' + dateFormat.format(new Date(date)))));
+  details.append(...album.progress.map(({card,date}) => text('li', (lang === 'fr' ? missions : englishMissions)[card - 1] + ' · ' + formatDate(date))));
   const output = document.createElement('output');
   output.setAttribute('aria-live','polite');
-  const button = text('button','Générer un code de récupération');
+  const recovery = recoveryByAlbum.get(album.id);
+  if (recovery) output.textContent = recovery.code + ' · ' + t('expires') + ' ' + formatDate(recovery.expiresAt);
+  const button = text('button',t('generate'));
   button.addEventListener('click', async () => {
     button.disabled = true;
     output.textContent = '';
     try {
       const {code,expiresAt} = await request('admin-code',{id:album.id});
-      output.textContent = code + ' · Valable jusqu’à ' + dateFormat.format(new Date(expiresAt));
+      recoveryByAlbum.set(album.id,{code, expiresAt});
+      if (output.isConnected) output.textContent = code + ' · ' + t('expires') + ' ' + formatDate(expiresAt);
+      else renderLanguage();
     } catch (error) {
-      output.textContent = error.message;
+      output.textContent = t(error.message === 'invalid' ? 'invalid' : 'unavailable');
     } finally {
       button.disabled = false;
     }
@@ -83,30 +114,52 @@ function showAlbum(album) {
 
 let currentQuery = '';
 let nextOffset = null;
+let visibleAlbums = [];
+let statusKey = '';
 const more = $('more');
 const submit = $('search').querySelector('button');
+
+function renderLanguage() {
+  document.documentElement.lang = lang;
+  document.title = t('title');
+  document.querySelectorAll('[data-text]').forEach(node => { node.textContent = t(node.dataset.text); });
+  document.querySelectorAll('[data-lang]').forEach(button => {
+    button.setAttribute('aria-pressed', String(button.dataset.lang === lang));
+  });
+  $('status').textContent = statusKey ? t(statusKey) : '';
+  $('results').replaceChildren(...visibleAlbums.map(showAlbum));
+}
+
+document.querySelectorAll('[data-lang]').forEach(button => button.addEventListener('click', () => {
+  lang = button.dataset.lang;
+  try { localStorage.setItem('rise-up-admin-language', lang); } catch {}
+  renderLanguage();
+}));
 
 async function loadParticipants(append) {
   if (submit.disabled) return;
   submit.disabled = more.disabled = true;
   if (!append) {
     currentQuery = $('query').value;
+    visibleAlbums = [];
     $('results').replaceChildren();
     more.hidden = true;
   }
-  $('status').textContent = 'Chargement des participants…';
+  statusKey = 'loading';
+  $('status').textContent = t(statusKey);
   try {
     const {albums, nextOffset:following} = await request('admin-search', {
       query:currentQuery, offset:append ? nextOffset : 0
     });
-    $('results').append(...albums.map(showAlbum));
+    visibleAlbums.push(...albums);
     nextOffset = following;
     more.hidden = nextOffset === null;
-    $('status').textContent = $('results').childElementCount ? '' : 'Aucun album trouvé.';
+    statusKey = visibleAlbums.length ? '' : 'empty';
   } catch (error) {
-    $('status').textContent = error.message;
+    statusKey = error.message === 'invalid' ? 'invalid' : 'unavailable';
   } finally {
     submit.disabled = more.disabled = false;
+    renderLanguage();
   }
 }
 
@@ -115,5 +168,6 @@ $('search').addEventListener('submit', event => {
   void loadParticipants(false);
 });
 more.addEventListener('click', () => void loadParticipants(true));
+renderLanguage();
 </script>
 </html>
