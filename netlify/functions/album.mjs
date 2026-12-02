@@ -99,7 +99,7 @@ export default async function handle(request) {
           SELECT a.id, a.first_name AS first, a.last_name AS last, a.family,
             COALESCE((SELECT json_agg(json_build_object('card', c.card, 'date', c.unlocked_at) ORDER BY c.card)
               FROM rise_cards c WHERE c.album_id = a.id), '[]'::json) AS progress
-          FROM rise_albums a WHERE strpos(lower(a.first_name || ' ' || a.last_name || ' ' || a.family), ${query}) > 0
+          FROM rise_albums a WHERE strpos(lower(a.first_name || ' ' || a.last_name), ${query}) > 0
           OR strpos(lower(a.last_name || ' ' || a.first_name), ${query}) > 0
           ORDER BY a.last_name, a.first_name LIMIT 30
         `;
