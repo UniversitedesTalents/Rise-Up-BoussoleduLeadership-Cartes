@@ -1,2 +1,5 @@
 [build]
   publish = "site"
+
+[functions]
+  included_files = ["netlify/functions/lib/fonts/**"]

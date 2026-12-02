@@ -41,6 +41,7 @@ output:not(:empty){margin-top:12px}
 <input id="query" maxlength="100">
 <button data-text="show">Afficher les participants</button>
 </form>
+<button type="button" id="export" hidden data-text="export">Télécharger Excel</button>
 <p id="status" role="status"></p>
 <div id="results"></div>
 <button type="button" id="more" hidden data-text="more">Afficher plus de participants</button>
@@ -48,8 +49,8 @@ output:not(:empty){margin-top:12px}
 <script type="module">
 const $ = id => document.getElementById(id);
 const translations = {
-  fr:{title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Nom ou prénom du collector (facultatif)',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',generate:'Générer un code de récupération',expires:'Valable jusqu’à',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
-  en:{title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Collector’s first or last name (optional)',show:'Show participants',more:'Show more participants',cards:'cards',generate:'Generate a recovery code',expires:'Valid until',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
+  fr:{export:'Télécharger Excel',title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Nom ou prénom du collector (facultatif)',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',generate:'Générer un code de récupération',expires:'Valable jusqu’à',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
+  en:{export:'Download Excel',title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Collector’s first or last name (optional)',show:'Show participants',more:'Show more participants',cards:'cards',generate:'Generate a recovery code',expires:'Valid until',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
 };
 let lang = 'fr';
 try {
@@ -73,20 +74,20 @@ const englishMissions = [
   'Discover the Gentle Trainer role'
 ];
 const recoveryByAlbum = new Map();
-async function request(action, payload) {
+async function request(action, payload, download = false) {
   const response = await fetch('/.netlify/functions/album', {
     method:'POST',
     headers:{'Content-Type':'application/json', Authorization:'Bearer ' + $('secret').value},
     body:JSON.stringify({action,...payload})
   });
   if (!response.ok) throw new Error(response.status === 401 ? 'invalid' : 'unavailable');
-  return response.json();
+  return download ? response.blob() : response.json();
 }
 
 function showAlbum(album) {
   const article = document.createElement('article');
   const label = text('h2', album.first + ' ' + album.last);
-  const progress = text('p', album.family + ' · ' + album.progress.length + '/17 ' + t('cards'));
+  const progress = text('p', [album.family, album.resort].filter(Boolean).join(' · ') + ' · ' + album.progress.length + '/17 ' + t('cards'));
   const details = document.createElement('ul');
   details.append(...album.progress.map(({card,date}) => text('li', (lang === 'fr' ? missions : englishMissions)[card - 1] + ' · ' + formatDate(date))));
   const output = document.createElement('output');
@@ -144,6 +145,7 @@ async function loadParticipants(append) {
     visibleAlbums = [];
     $('results').replaceChildren();
     more.hidden = true;
+    $('export').hidden = true;
   }
   statusKey = 'loading';
   $('status').textContent = t(statusKey);
@@ -151,6 +153,7 @@ async function loadParticipants(append) {
     const {albums, nextOffset:following} = await request('admin-search', {
       query:currentQuery, offset:append ? nextOffset : 0
     });
+    $('export').hidden = false;
     visibleAlbums.push(...albums);
     nextOffset = following;
     more.hidden = nextOffset === null;
@@ -166,6 +169,24 @@ async function loadParticipants(append) {
 $('search').addEventListener('submit', event => {
   event.preventDefault();
   void loadParticipants(false);
+});
+$('export').addEventListener('click', async () => {
+  const button = $('export');
+  button.disabled = true;
+  try {
+    const file = await request('admin-export', {lang}, true);
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'Rise-Up-Participants.xlsx';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  } catch (error) {
+    statusKey = error.message === 'invalid' ? 'invalid' : 'unavailable';
+    $('status').textContent = t(statusKey);
+  } finally { button.disabled = false; }
 });
 more.addEventListener('click', () => void loadParticipants(true));
 renderLanguage();
