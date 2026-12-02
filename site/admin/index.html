@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rise Up · Espace admin</title>
+<style>
+:root{color:#1e2346;background:#f4edea;font:16px/1.5 system-ui,sans-serif}
+body{margin:2rem auto;max-width:48rem;padding:0 1rem}
+h1{font-family:Georgia,serif} form{display:grid;gap:.7rem;max-width:26rem}
+input,button{box-sizing:border-box;font:inherit;border:1px solid #1e2346;border-radius:.5rem;padding:.65rem}
+button{color:#1e2346;background:#fdbe00;cursor:pointer;font-weight:650}
+article{border:1px solid #b5a7a5;border-radius:.75rem;padding:1rem;margin:1rem 0}
+output{display:block;margin-top:.7rem;font-weight:bold}
+</style>
+<main>
+<h1>Espace admin · Rise Up</h1>
+<form id="search">
+<label for="secret">Clé d’accès admin</label>
+<input id="secret" type="password" required autocomplete="off">
+<label for="query">Nom, prénom ou famille de métiers</label>
+<input id="query" required maxlength="100">
+<button>Rechercher</button>
+</form>
+<p id="status" role="status"></p>
+<div id="results"></div>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const dateFormat = new Intl.DateTimeFormat('fr-FR', {dateStyle:'short', timeStyle:'short', timeZone:'Europe/Paris'});
+const text = (tag, value) => Object.assign(document.createElement(tag), {textContent:value});
+const missions = ["Connaître ses rôles et missions", "Découvrir le cadre et la vision de la Boussole du Leadership", "Connaître la promesse client et ses enjeux", "Comprendre la force de l'intention", "Passer une consigne", "Maîtriser la promesse employeur et les outils de l'ECM", "Intégrer les 3 dimensions de la communication", "Communiquer de manière positive et congruente (AIP)", "Savoir féliciter", "Écoute active et questionnement – Niveau 1", "Connaître ses leviers de motivation", "Conscientiser les enjeux psycho-sociaux", "Recevoir et donner un feed-back client", "Reconnaître et assumer ses erreurs", "Connaître les phases de l'apprentissage", "Recevoir et donner un feed-back people", "Découvrir le rôle du Gentle Trainer"];
+async function request(action, payload) {
+  const response = await fetch('/.netlify/functions/album', {
+    method:'POST',
+    headers:{'Content-Type':'application/json', Authorization:'Bearer ' + $('secret').value},
+    body:JSON.stringify({action,...payload})
+  });
+  if (!response.ok) throw new Error(response.status === 401 ? 'Clé d’accès incorrecte.' : 'Action indisponible. Réessaie dans un instant.');
+  return response.json();
+}
+
+function showAlbum(album) {
+  const article = document.createElement('article');
+  const label = text('h2', album.first + ' ' + album.last);
+  const progress = text('p', album.family + ' · ' + album.progress.length + '/17 cartes');
+  const details = document.createElement('ul');
+  details.append(...album.progress.map(({card,date}) => text('li', missions[card - 1] + ' · ' + dateFormat.format(new Date(date)))));
+  const output = document.createElement('output');
+  output.setAttribute('aria-live','polite');
+  const button = text('button','Générer un code de récupération');
+  button.addEventListener('click', async () => {
+    button.disabled = true;
+    output.textContent = '';
+    try {
+      const {code,expiresAt} = await request('admin-code',{id:album.id});
+      output.textContent = code + ' · Valable jusqu’à ' + dateFormat.format(new Date(expiresAt));
+    } catch (error) {
+      output.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  article.append(label, progress, details, button, output);
+  return article;
+}
+
+$('search').addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button');
+  button.disabled = true;
+  $('results').replaceChildren();
+  $('status').textContent = 'Recherche en cours…';
+  try {
+    const {albums} = await request('admin-search',{query:$('query').value});
+    $('results').replaceChildren(...albums.map(showAlbum));
+    $('status').textContent = albums.length ? '' : 'Aucun album trouvé.';
+  } catch (error) {
+    $('status').textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</html>
