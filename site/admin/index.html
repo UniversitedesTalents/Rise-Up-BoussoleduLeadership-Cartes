@@ -29,6 +29,7 @@ output:not(:empty){margin-top:12px}
 .languages{display:flex;border:1px solid var(--ink);border-radius:99px;padding:3px}
 .languages button{min-height:32px;padding:4px 10px;border-radius:99px;background:transparent;font-size:.85rem}
 .languages button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.admin-actions{display:grid;gap:12px;margin-top:3px}.admin-actions button{width:100%;line-height:1.25}#export{background:#a7bfb9;color:var(--ink)}#export[hidden]{display:none}
 </style>
 <main>
 <div class="admin-header"><a class="back" href="/" data-text="back">Retour à l’accueil</a><nav class="languages" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></nav></div>
@@ -39,9 +40,11 @@ output:not(:empty){margin-top:12px}
 <input id="secret" type="password" required autocomplete="off">
 <label for="query" data-text="query">Nom ou prénom du collector (facultatif)</label>
 <input id="query" maxlength="100">
-<button data-text="show">Afficher les participants</button>
-</form>
+<div class="admin-actions">
+<button type="submit" data-text="show">Afficher les participants</button>
 <button type="button" id="export" hidden data-text="export">Télécharger Excel</button>
+</div>
+</form>
 <p id="status" role="status"></p>
 <div id="results"></div>
 <button type="button" id="more" hidden data-text="more">Afficher plus de participants</button>
@@ -118,7 +121,7 @@ let nextOffset = null;
 let visibleAlbums = [];
 let statusKey = '';
 const more = $('more');
-const submit = $('search').querySelector('button');
+const submit = $('search').querySelector('[type=submit]');
 
 function renderLanguage() {
   document.documentElement.lang = lang;

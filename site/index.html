@@ -32,8 +32,10 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 .brand-lockup{display:flex;align-items:center;gap:clamp(8px,2vw,14px);min-width:0}.udt-brand{width:clamp(36px,11vw,56px);height:auto}.languages{flex-shrink:0}
 @media(max-width:450px){.overview h1{font-size:clamp(30px,8.5vw,41px)}}
 .profile-link{margin-top:14px}.certificates{margin:28px 0}.certificate-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}.certificate-list button{border:1px solid currentColor;border-radius:12px;padding:12px;text-align:left;background:transparent;color:inherit;font:inherit}.certificate-list button:disabled{opacity:.55}.certificate-list button strong,.certificate-list button small{display:block}.profile-summary{margin:0 0 16px}.certificate-sheet{text-align:center;border:double 5px #9d432c;padding:clamp(15px,5vw,36px);margin:14px 0;background:#f7f0eb}.certificate-sheet h2,.certificate-sheet p{margin:10px 0}.certificate-name{font-family:Newsreader,Georgia,serif;font-size:clamp(22px,6vw,34px);font-weight:700;font-style:italic;overflow-wrap:anywhere}.certificate-signature{font-family:Newsreader,Georgia,serif;font-weight:700;font-style:italic}.certificate-mark{display:grid;place-items:center;width:34px;height:34px;margin:auto;background:#1e2346;border-radius:50%}.certificate-mark img{width:20px;height:20px;object-fit:contain}.tridents{position:fixed;inset:0;pointer-events:none;overflow:hidden}.tridents span{position:absolute;top:-50px;left:var(--left);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#1e2346;animation:trident-flight 2.4s var(--delay) ease-in both}.tridents img{width:17px;height:17px;object-fit:contain}@keyframes trident-flight{0%{transform:translateY(0);opacity:0}15%{opacity:1}90%{opacity:1}100%{transform:translate(var(--drift),calc(100dvh + 75px)) rotate(330deg);opacity:0}}@media(prefers-reduced-motion:reduce){.tridents{display:none}}
-.album-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}.album-actions button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;line-height:1.2}.album-actions .certificate-trigger{background:transparent;color:var(--ink);border:1px solid var(--ink)}.album-icon{display:inline-block;position:relative;width:20px;height:20px;flex:none}.person-icon::before,.person-icon::after,.lock-icon::before,.lock-icon::after,.certificate-icon::before,.certificate-icon::after{content:"";position:absolute;border:1.6px solid currentColor}.person-icon::before{width:7px;height:7px;top:0;left:6px;border-radius:50%}.person-icon::after{width:17px;height:8px;bottom:0;left:1px;border-radius:10px 10px 2px 2px}.certificate-icon::before{inset:1px 3px 4px;border-radius:3px}.certificate-icon::after{width:6px;height:6px;bottom:0;left:7px;border-radius:50%;background:#ffbf00}.lock-icon::before{width:8px;height:10px;left:5px;top:0;border-radius:6px 6px 0 0}.lock-icon::after{width:15px;height:10px;left:2px;bottom:0;border-radius:3px;background:#fff0c8}
-#certificates-dialog{width:min(calc(100% - 24px),500px);border:1px solid var(--line);padding:clamp(16px,5vw,26px)}#certificates-dialog h2{margin:0 36px 2px 0}#certificate-total{margin:0 0 15px;color:var(--earth);font-size:.875rem}.certificate-list{display:grid;grid-template-columns:1fr;gap:9px}.certificate-list .certificate-tile{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dcd0ca;border-radius:14px;background:#faf6f0;color:var(--ink);cursor:pointer}.certificate-tile strong{font-family:Newsreader,Georgia,serif;font-size:1.22rem;line-height:1.08}.certificate-tile small{margin-top:4px;font-size:.8rem}.certificate-list .final-award{color:#fff7eb;background:#1e2346;border-color:#1e2346}.award-mark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#fff0c8;color:#1e2346}.award-note{margin:6px 10px 3px;padding:8px 10px;border-left:2px solid #9d432c;font-size:.86rem}.award-note:not([hidden]){display:block}.certificate-tile:focus-visible{outline-offset:2px}@media(max-width:480px){.album-actions{display:grid;grid-template-columns:1fr}.album-actions button{width:100%}}
+.album-actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}.album-actions button{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;line-height:1.2}.album-actions .certificate-trigger{background:var(--ink);color:#ffc400;border:1px solid var(--ink)}.album-icon{display:inline-block;position:relative;width:20px;height:20px;flex:none}.person-icon::before,.person-icon::after,.lock-icon::before,.lock-icon::after,.certificate-icon::before,.certificate-icon::after{content:"";position:absolute;border:1.6px solid currentColor}.person-icon::before{width:7px;height:7px;top:0;left:6px;border-radius:50%}.person-icon::after{width:17px;height:8px;bottom:0;left:1px;border-radius:10px 10px 2px 2px}.certificate-icon::before{inset:1px 3px 4px;border-radius:3px}.certificate-icon::after{width:6px;height:6px;bottom:0;left:7px;border-radius:50%;background:#ffbf00}.lock-icon::before{width:8px;height:10px;left:5px;top:0;border-radius:6px 6px 0 0}.lock-icon::after{width:15px;height:10px;left:2px;bottom:0;border-radius:3px;background:#ffc400}
+#certificates-dialog{width:min(calc(100% - 24px),500px);border:1px solid var(--line);padding:clamp(16px,5vw,26px)}#certificates-dialog h2{margin:0 36px 2px 0}#certificate-total{margin:0 0 15px;color:var(--earth);font-size:.875rem}.certificate-list{display:grid;grid-template-columns:1fr;gap:9px}.certificate-list .certificate-tile{width:100%;display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dcd0ca;border-radius:14px;background:#faf6f0;color:var(--ink);cursor:pointer}.certificate-tile strong{font-family:Newsreader,Georgia,serif;font-size:1.22rem;line-height:1.08}.certificate-tile small{margin-top:4px;font-size:.8rem}.certificate-list .final-award{color:#fff7eb;background:#1e2346;border-color:#1e2346}.award-mark{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#ffc400;color:#1e2346}.award-note{margin:6px 10px 3px;padding:8px 10px;border-left:2px solid #9d432c;font-size:.86rem}.award-note:not([hidden]){display:block}.certificate-tile:focus-visible{outline-offset:2px}@media(max-width:480px){.album-actions{display:grid;grid-template-columns:1fr}.album-actions button{width:100%}}
+.profile-summary{margin:0 0 20px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:#faf6f0;font-family:Inter,Arial,sans-serif}.profile-summary div{display:grid;grid-template-columns:5.25rem minmax(0,1fr);gap:8px;align-items:baseline;padding:10px 0}.profile-summary div+div{border-top:1px solid var(--line)}.profile-summary dt{font-size:.875rem}.profile-summary dt::after{content:" :"}html[lang=en] .profile-summary dt::after{content:":"}.profile-summary dd{margin:0;overflow-wrap:anywhere}.profile-summary div:nth-child(-n+2) dd{font-weight:700}
+.award-title{display:block;font:400 1.22rem/1.12 Newsreader,Georgia,serif}.certificate-tile .award-title strong{display:inline;font:700 1em/1.12 Newsreader,Georgia,serif}.award-title em{font-weight:400}.final-award .award-title em{color:#ffc400}.tridents .celebration-star{width:22px;height:22px;border-radius:0;background:#ffc400;clip-path:polygon(50% 0%,62% 34%,100% 50%,62% 64%,50% 100%,37% 64%,0% 50%,37% 34%)}.tridents .celebration-star:nth-child(even){width:14px;height:14px;background:#fff5cb}
 </style>
 </head>
 <body>
@@ -65,7 +67,7 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 <div class="overview"><h1 id="greeting"></h1><p data-text="tagline"></p><div class="status"><div class="progress"><label id="count" for="progress"></label><progress id="progress" class="bar" max="17" value="0"></progress></div><button id="enter-code" class="primary" data-text="haveCode"></button></div></div>
 <div class="album-actions">
 <button type="button" class="primary" id="profile-button"><span class="album-icon person-icon" aria-hidden="true"></span><span data-text="profile"></span></button>
-<button type="button" class="primary certificate-trigger" id="certificates-button"><span class="album-icon certificate-icon" aria-hidden="true"></span><span data-text="certificates"></span></button>
+<button type="button" class="primary certificate-trigger" id="certificates-button"><span data-text="certificates"></span></button>
 </div>
 <div class="album"><h2 data-text="collection"></h2><div id="cards" class="rows"></div></div>
 
@@ -93,9 +95,14 @@ dialog{padding:23px;border:0;border-radius:20px;background:var(--paper);color:va
 <dialog class="code" id="profile-dialog" aria-labelledby="profile-title">
 <button type="button" class="close" data-close aria-label="Fermer / Close">×</button>
 <h2 id="profile-title" tabindex="-1" autofocus data-text="profile"></h2>
-<p class="profile-summary" id="profile-summary"></p>
+<dl class="profile-summary" id="profile-summary">
+<div><dt data-text="last"></dt><dd id="profile-last"></dd></div>
+<div><dt data-text="first"></dt><dd id="profile-first"></dd></div>
+<div><dt data-text="profileJob"></dt><dd id="profile-family"></dd></div>
+<div><dt>Resort</dt><dd id="profile-resort"></dd></div>
+</dl>
 <form id="profile-form">
-<label class="field"><span data-text="currentResort"></span><select name="resort" required></select></label>
+<label class="field"><span data-text="editResort"></span><select name="resort" required></select></label>
 <label class="field" data-custom-resort hidden><span data-text="resortName"></span><input name="customResort" maxlength="120"></label>
 <button type="button" class="primary" data-action data-text="saveProfile"></button>
 <p class="error" id="profile-status" role="status"></p>
@@ -147,8 +154,8 @@ const groups = [
   {fr:'Leader Coach',en:'Coaching Leader',start:14,length:3}
 ];
 const translations = {
-  fr:{profile:'Mes informations personnelles',chooseResort:'Sélectionner un resort',otherResort:'Autre resort',resortName:'Nom du resort',certificatePrefix:'Certificat',finalAward:'Certificat final · Boussole du Leadership',currentResort:'Resort actuel',saveProfile:'Enregistrer le resort',savedProfile:'Ton resort a été mis à jour.',profileError:'Le resort n’a pas pu être enregistré.',resortRequired:'Renseigne ton resort actuel.',certificates:'Mes certificats',earned:'Disponible',pending:'À débloquer',downloadPdf:'Télécharger le PDF',downloadError:'Le téléchargement a échoué. Réessaie dans un instant.',adminLink:'Espace admin',headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Création en cours…',recoverRequired:'Un album existe déjà. Contacte l’équipe pour obtenir un code de récupération.',invalidRecovery:'Ce code est invalide ou a expiré.',unlocking:'Enregistrement de la carte…',unlockError:'La carte n’a pas pu être enregistrée. Réessaie dans un instant.',legacyAlbum:'Pour ce test, crée un nouvel album afin de synchroniser la carte 01.',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code de récupération fourni par l’équipe',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',wrongCard:'Ce code ne correspond pas à cette carte.',cardNumber:'Carte',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
-  en:{profile:'My personal information',chooseResort:'Select a resort',otherResort:'Other resort',resortName:'Resort name',certificatePrefix:'Certificate',finalAward:'Final certificate · Leadership Compass',currentResort:'Current resort',saveProfile:'Save resort',savedProfile:'Your resort has been updated.',profileError:'Your resort could not be saved.',resortRequired:'Enter your current resort.',certificates:'My certificates',earned:'Available',pending:'Locked',downloadPdf:'Download PDF',downloadError:'The download failed. Try again shortly.',adminLink:'Admin area',headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Creating your album…',recoverRequired:'An album already exists. Ask the team for a recovery code.',invalidRecovery:'This code is invalid or has expired.',unlocking:'Saving the card…',unlockError:'The card could not be saved. Please try again shortly.',legacyAlbum:'For this test, create a new album to sync card 01.',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Recovery code from the team',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',wrongCard:'This code does not match this card.',cardNumber:'Card',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
+  fr:{profile:'Mes informations personnelles',profileJob:'Métier',editResort:'Modifier le resort',chooseResort:'Sélectionner un resort',otherResort:'Autre resort',resortName:'Nom du resort',certificatePrefix:'Certificat',finalAward:'Certificat final',currentResort:'Resort actuel',saveProfile:'Enregistrer le resort',savedProfile:'Ton resort a été mis à jour.',profileError:'Le resort n’a pas pu être enregistré.',resortRequired:'Renseigne ton resort actuel.',certificates:'Mes certificats',earned:'Disponible',pending:'À débloquer',downloadPdf:'Télécharger le PDF',downloadError:'Le téléchargement a échoué. Réessaie dans un instant.',adminLink:'Espace admin',headline:'Faites grandir votre leadership,',headlineEm:'carte après carte.',required:'Renseigne ton prénom, ton nom et ta famille de métiers.',registering:'Création en cours…',recoverRequired:'Un album existe déjà. Contacte l’équipe pour obtenir un code de récupération.',invalidRecovery:'Ce code est invalide ou a expiré.',unlocking:'Enregistrement de la carte…',unlockError:'La carte n’a pas pu être enregistrée. Réessaie dans un instant.',legacyAlbum:'Pour ce test, crée un nouvel album afin de synchroniser la carte 01.',registerError:'La création n’a pas pu être confirmée. Vérifie avec l’équipe avant de réessayer.',first:'Prénom',last:'Nom',family:'Famille de métiers',choose:'Sélectionner une famille',create:'Créer mon album',restore:'Retrouver mon album',open:'Ouvrir mon album',albumCode:'Code de récupération fourni par l’équipe',recovery:'Mon code personnel',hello:'Bonjour',tagline:'17 missions, 17 destinations',haveCode:'J’ai un code',collection:'Ma collection',home:'Retour à l’accueil',missionCode:'Code de mission',unlock:'Débloquer la carte',wrong:'Ce code ne correspond à aucune mission.',wrongCard:'Ce code ne correspond pas à cette carte.',cardNumber:'Carte',missing:'Album introuvable sur cet appareil.',already:'Cette carte est déjà dans ton album.',revealed:'Carte débloquée',detail:'Carte de collection',see:'Voir mon album',locked:'Carte à débloquer',owned:'Carte obtenue'},
+  en:{profile:'My personal information',profileJob:'Job family',editResort:'Change resort',chooseResort:'Select a resort',otherResort:'Other resort',resortName:'Resort name',certificatePrefix:'Certificate',finalAward:'Final certificate',currentResort:'Current resort',saveProfile:'Save resort',savedProfile:'Your resort has been updated.',profileError:'Your resort could not be saved.',resortRequired:'Enter your current resort.',certificates:'My certificates',earned:'Available',pending:'Locked',downloadPdf:'Download PDF',downloadError:'The download failed. Try again shortly.',adminLink:'Admin area',headline:'Grow your leadership,',headlineEm:'one card at a time.',required:'Enter your first name, last name and job family.',registering:'Creating your album…',recoverRequired:'An album already exists. Ask the team for a recovery code.',invalidRecovery:'This code is invalid or has expired.',unlocking:'Saving the card…',unlockError:'The card could not be saved. Please try again shortly.',legacyAlbum:'For this test, create a new album to sync card 01.',registerError:'We could not confirm registration. Check with the team before trying again.',first:'First name',last:'Last name',family:'Job family',choose:'Select a job family',create:'Create my album',restore:'Find my album',open:'Open my album',albumCode:'Recovery code from the team',recovery:'My personal code',hello:'Hello',tagline:'17 missions, 17 destinations',haveCode:'I have a code',collection:'My collection',home:'Back to home',missionCode:'Mission code',unlock:'Unlock the card',wrong:'This code does not match a mission.',wrongCard:'This code does not match this card.',cardNumber:'Card',missing:'Album not found on this device.',already:'This card is already in your album.',revealed:'Card unlocked',detail:'Collectible card',see:'View my album',locked:'Locked card',owned:'Collected card'}
 };
 const $ = id => document.getElementById(id);
 const keyName = 'rise-up-database-v1';
@@ -247,7 +254,12 @@ function renderCertificates() {
     mark.append(icon);
     const copy = document.createElement('span');
     const label = document.createElement('strong');
-    label.textContent = index === 4 ? t('finalAward') : t('certificatePrefix') + ' ' + award[lang];
+    label.textContent = index === 4 ? t('finalAward') : t('certificatePrefix');
+    const title = document.createElement('em');
+    title.textContent = award[lang];
+    const heading = document.createElement('span');
+    heading.className = 'award-title';
+    heading.append(label, document.createTextNode(' '), title);
     const state = document.createElement('small');
     state.textContent = t(achieved ? 'earned' : 'pending');
     const note = document.createElement('span');
@@ -266,13 +278,13 @@ function renderCertificates() {
     tile.addEventListener('click', () => {
       if (achieved) {
         $('certificates-dialog').close();
-        showCertificate(index, false);
+        showCertificate(index);
         return;
       }
       note.hidden = !note.hidden;
       tile.setAttribute('aria-expanded',String(!note.hidden));
     });
-    copy.append(label,state);
+    copy.append(heading,state);
     tile.append(mark,copy);
     const item = document.createElement('div');
     item.append(tile,note);
@@ -355,7 +367,7 @@ $('certificates-button').addEventListener('click', () => {
 
 const pendingCertificates = [];
 let shownCertificate = null;
-function showCertificate(index, celebrate) {
+function showCertificate(index) {
   const profile = albums[active];
   shownCertificate = index;
   const copy = certificateCopy(index, lang);
@@ -365,21 +377,25 @@ function showCertificate(index, celebrate) {
   $('certificate-name').textContent = profile.first + ' ' + profile.last;
   $('certificate-body').textContent = copy.body;
   $('certificate-status').textContent = '';
-  $('tridents').replaceChildren(...Array.from({length:celebrate ? 18 : 0}, (_, i) => {
+  $('tridents').replaceChildren(...Array.from({length:index === 4 ? 32 : 18}, (_, i) => {
     const mark = document.createElement('span');
-    const img = new Image();
-    img.src = assets.logo;
-    img.alt = '';
+    if (i >= 18) {
+      mark.className = 'celebration-star';
+    } else {
+      const img = new Image();
+      img.src = assets.logo;
+      img.alt = '';
+      mark.append(img);
+    }
     mark.style.setProperty('--left', (i * 37 % 95) + '%');
     mark.style.setProperty('--drift', ((i % 7 - 3) * 29) + 'px');
     mark.style.setProperty('--delay', ((i % 6) * .11) + 's');
-    mark.append(img);
     return mark;
   }));
   $('certificate-dialog').showModal();
 }
 function celebrateNextCertificate() {
-  if (pendingCertificates.length) showCertificate(pendingCertificates.shift(), true);
+  if (pendingCertificates.length) showCertificate(pendingCertificates.shift());
 }
 $('reveal').addEventListener('close', celebrateNextCertificate);
 $('certificate-dialog').addEventListener('close', celebrateNextCertificate);
@@ -411,7 +427,10 @@ $('download-certificate').addEventListener('click', async () => {
 
 $('profile-button').addEventListener('click', () => {
   const {first,last,family,resort} = albums[active];
-  $('profile-summary').textContent = first + ' ' + last + ' · ' + family;
+  $('profile-last').textContent = last;
+  $('profile-first').textContent = first;
+  $('profile-family').textContent = family;
+  $('profile-resort').textContent = resort || '—';
   const form = $('profile-form');
   const select = form.elements.resort;
   const listed = Array.from(select.options).some(option => option.value === resort);
@@ -551,6 +570,7 @@ bindFormAction('profile-form', async form => {
     albums[album.id] = {...album,token};
     save();
     renderCollection();
+    $('profile-resort').textContent = album.resort || '—';
     $('profile-status').textContent = t('savedProfile');
   } catch {
     $('profile-status').textContent = t('profileError');
