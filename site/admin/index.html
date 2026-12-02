@@ -28,6 +28,7 @@ article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,2
 .languages button{min-height:32px;padding:4px 10px;border-radius:99px;background:transparent;font-size:.85rem}
 .languages button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .admin-actions{display:grid;gap:12px;margin-top:3px}.admin-actions button{width:100%;line-height:1.25}#export{background:#a7bfb9;color:var(--ink)}#export[hidden]{display:none}
+#filters{display:grid;gap:8px}#filters[hidden],#admin-sign-in[hidden]{display:none}#filters select{font:inherit;color:inherit;width:100%;min-height:44px;background:var(--paper);border:1px solid var(--ink);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 </style>
 <main>
 <div class="admin-header"><a class="back" href="/" data-text="back">Retour à l’accueil</a><nav class="languages" aria-label="Langue / Language"><button type="button" data-lang="fr">FR</button><button type="button" data-lang="en">EN</button></nav></div>
@@ -36,15 +37,18 @@ article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,2
 <form id="search">
 <label for="secret" data-text="secret">Clé d’accès admin</label>
 <input id="secret" type="password" required autocomplete="off">
-<label for="query" data-text="query">Nom ou prénom du collector (facultatif)</label>
+<button type="submit" id="admin-sign-in" data-text="signIn">Accéder</button>
+<div id="filters" hidden>
+<label for="query" data-text="query">Rechercher par nom ou prénom</label>
 <input id="query" maxlength="100">
 <label for="family-filter" data-text="filterFamily">Rechercher par métier</label>
-<input id="family-filter" maxlength="120">
+<select id="family-filter"><option value="" data-text="allFamilies">Tous les métiers</option></select>
 <label for="resort-filter" data-text="filterResort">Rechercher par resort</label>
-<input id="resort-filter" maxlength="120">
+<select id="resort-filter"><option value="" data-text="allResorts">Tous les resorts</option></select>
 <div class="admin-actions">
 <button type="submit" data-text="show">Afficher les participants</button>
 <button type="button" id="export" hidden data-text="export">Télécharger Excel</button>
+</div>
 </div>
 </form>
 <p id="status" role="status"></p>
@@ -55,8 +59,8 @@ article{border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,2
 import {missions,englishMissions} from "/assets/missions.mjs";
 const $ = id => document.getElementById(id);
 const translations = {
-  fr:{filterFamily:'Rechercher par métier',filterResort:'Rechercher par resort',export:'Télécharger Excel',title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Nom ou prénom du collector (facultatif)',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
-  en:{filterFamily:'Search by job family',filterResort:'Search by resort',export:'Download Excel',title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Collector’s first or last name (optional)',show:'Show participants',more:'Show more participants',cards:'cards',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
+  fr:{signIn:'Accéder',allFamilies:'Tous les métiers',allResorts:'Tous les resorts',filterFamily:'Rechercher par métier',filterResort:'Rechercher par resort',export:'Télécharger Excel',title:'Rise Up · Espace admin',back:'Retour à l’accueil',heading:'Espace admin',secret:'Clé d’accès admin',query:'Rechercher par nom ou prénom',show:'Afficher les participants',more:'Afficher plus de participants',cards:'cartes',loading:'Chargement des participants…',empty:'Aucun album trouvé.',invalid:'Clé d’accès incorrecte.',unavailable:'Action indisponible. Réessaie dans un instant.'},
+  en:{signIn:'Sign in',allFamilies:'All job families',allResorts:'All resorts',filterFamily:'Search by job family',filterResort:'Search by resort',export:'Download Excel',title:'Rise Up · Admin area',back:'Back to home',heading:'Admin area',secret:'Admin access key',query:'Search by first or last name',show:'Show participants',more:'Show more participants',cards:'cards',loading:'Loading participants…',empty:'No albums found.',invalid:'Incorrect access key.',unavailable:'This action is unavailable. Try again shortly.'}
 };
 let lang = 'fr';
 try {
@@ -72,7 +76,7 @@ const text = (tag, value) => Object.assign(document.createElement(tag), {textCon
 async function request(action, payload, download = false) {
   const response = await fetch('/.netlify/functions/album', {
     method:'POST',
-    headers:{'Content-Type':'application/json', Authorization:'Bearer ' + $('secret').value},
+    headers:{'Content-Type':'application/json', Authorization:'Bearer ' + adminKey},
     body:JSON.stringify({action,...payload})
   });
   if (!response.ok) throw new Error(response.status === 401 ? 'invalid' : 'unavailable');
@@ -94,7 +98,9 @@ let nextOffset = null;
 let visibleAlbums = [];
 let statusKey = '';
 const more = $('more');
-const submit = $('search').querySelector('[type=submit]');
+const submit = $('filters').querySelector('[type=submit]');
+const signIn = $('admin-sign-in');
+let adminKey = '';
 
 function renderLanguage() {
   document.documentElement.lang = lang;
@@ -115,6 +121,9 @@ document.querySelectorAll('[data-lang]').forEach(button => button.addEventListen
 
 async function loadParticipants(append) {
   if (submit.disabled) return;
+  const signingIn = !adminKey;
+  if (signingIn) adminKey = $('secret').value;
+  signIn.disabled = true;
   submit.disabled = more.disabled = true;
   if (!append) {
     currentFilters = {query:$('query').value, family:$('family-filter').value, resort:$('resort-filter').value};
@@ -126,18 +135,31 @@ async function loadParticipants(append) {
   statusKey = 'loading';
   $('status').textContent = t(statusKey);
   try {
-    const {albums, nextOffset:following} = await request('admin-search', {
-      ...currentFilters, offset:append ? nextOffset : 0
+    const {albums, nextOffset:following, filterOptions} = await request('admin-search', {
+      ...currentFilters, offset:append ? nextOffset : 0, includeFilters:signingIn
     });
+    if (signingIn) {
+      for (const [id, values] of [['family-filter',filterOptions.families],['resort-filter',filterOptions.resorts]]) {
+        $(id).append(...values.map(value => Object.assign(text('option',value),{value})));
+      }
+      $('secret').value = '';
+      $('secret').disabled = true;
+      $('secret').hidden = true;
+      $('search').querySelector('[for=secret]').hidden = true;
+      signIn.hidden = true;
+      $('filters').hidden = false;
+      $('query').focus();
+    }
     $('export').hidden = false;
     visibleAlbums.push(...albums);
     nextOffset = following;
     more.hidden = nextOffset === null;
     statusKey = visibleAlbums.length ? '' : 'empty';
   } catch (error) {
+    if (signingIn) adminKey = '';
     statusKey = error.message === 'invalid' ? 'invalid' : 'unavailable';
   } finally {
-    submit.disabled = more.disabled = false;
+    signIn.disabled = submit.disabled = more.disabled = false;
     renderLanguage();
   }
 }

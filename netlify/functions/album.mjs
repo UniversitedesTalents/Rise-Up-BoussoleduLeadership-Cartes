@@ -100,8 +100,8 @@ export default async function handle(request) {
       }
       case 'admin-search': {
         const query = typeof data.query === 'string' ? normalize(data.query).slice(0, 100) : '';
-        const family = typeof data.family === 'string' ? normalize(data.family).slice(0,120) : '';
-        const resort = typeof data.resort === 'string' ? normalize(data.resort).slice(0,120) : '';
+        const family = typeof data.family === 'string' ? data.family.slice(0,120) : '';
+        const resort = typeof data.resort === 'string' ? data.resort.slice(0,120) : '';
         const offset = Number.isSafeInteger(data.offset) && data.offset >= 0 ? data.offset : 0;
         const albums = await sql`
           SELECT a.id, a.first_name AS first, a.last_name AS last, a.family, a.resort,
@@ -110,11 +110,20 @@ export default async function handle(request) {
           FROM rise_albums a
           WHERE (${query} = '' OR strpos(lower(a.first_name || ' ' || a.last_name), ${query}) > 0
             OR strpos(lower(a.last_name || ' ' || a.first_name), ${query}) > 0)
-          AND (${family} = '' OR strpos(lower(a.family), ${family}) > 0)
-          AND (${resort} = '' OR strpos(lower(a.resort), ${resort}) > 0)
+          AND (${family} = '' OR a.family = ${family})
+          AND (${resort} = '' OR a.resort = ${resort})
           ORDER BY lower(a.last_name), lower(a.first_name), a.id LIMIT 31 OFFSET ${offset}
         `;
-        return reply({albums:albums.slice(0, 30), nextOffset:albums.length > 30 ? offset + 30 : null});
+        const result = {albums:albums.slice(0,30),nextOffset:albums.length > 30 ? offset + 30 : null};
+        if (data.includeFilters === true) {
+          const [options] = await sql`
+            SELECT
+              ARRAY(SELECT DISTINCT family FROM rise_albums WHERE family <> '' ORDER BY family) AS families,
+              ARRAY(SELECT DISTINCT resort FROM rise_albums WHERE resort <> '' ORDER BY resort) AS resorts
+          `;
+          result.filterOptions = options;
+        }
+        return reply(result);
       }
       case 'admin-export': {
         const rows = await sql`
