@@ -33,12 +33,13 @@ output:not(:empty){margin-top:12px}
 <form id="search">
 <label for="secret">Clé d’accès admin</label>
 <input id="secret" type="password" required autocomplete="off">
-<label for="query">Nom ou prénom</label>
-<input id="query" required maxlength="100">
-<button>Rechercher</button>
+<label for="query">Nom ou prénom (facultatif)</label>
+<input id="query" maxlength="100">
+<button>Afficher les participants</button>
 </form>
 <p id="status" role="status"></p>
 <div id="results"></div>
+<button type="button" id="more" hidden>Afficher plus de participants</button>
 </main>
 <script type="module">
 const $ = id => document.getElementById(id);
@@ -80,21 +81,39 @@ function showAlbum(album) {
   return article;
 }
 
-$('search').addEventListener('submit', async event => {
-  event.preventDefault();
-  const button = event.currentTarget.querySelector('button');
-  button.disabled = true;
-  $('results').replaceChildren();
-  $('status').textContent = 'Recherche en cours…';
+let currentQuery = '';
+let nextOffset = null;
+const more = $('more');
+const submit = $('search').querySelector('button');
+
+async function loadParticipants(append) {
+  if (submit.disabled) return;
+  submit.disabled = more.disabled = true;
+  if (!append) {
+    currentQuery = $('query').value;
+    $('results').replaceChildren();
+    more.hidden = true;
+  }
+  $('status').textContent = 'Chargement des participants…';
   try {
-    const {albums} = await request('admin-search',{query:$('query').value});
-    $('results').replaceChildren(...albums.map(showAlbum));
-    $('status').textContent = albums.length ? '' : 'Aucun album trouvé.';
+    const {albums, nextOffset:following} = await request('admin-search', {
+      query:currentQuery, offset:append ? nextOffset : 0
+    });
+    $('results').append(...albums.map(showAlbum));
+    nextOffset = following;
+    more.hidden = nextOffset === null;
+    $('status').textContent = $('results').childElementCount ? '' : 'Aucun album trouvé.';
   } catch (error) {
     $('status').textContent = error.message;
   } finally {
-    button.disabled = false;
+    submit.disabled = more.disabled = false;
   }
+}
+
+$('search').addEventListener('submit', event => {
+  event.preventDefault();
+  void loadParticipants(false);
 });
+more.addEventListener('click', () => void loadParticipants(true));
 </script>
 </html>

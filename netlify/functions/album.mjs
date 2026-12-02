@@ -94,16 +94,16 @@ export default async function handle(request) {
       }
       case 'admin-search': {
         const query = typeof data.query === 'string' ? normalize(data.query).slice(0, 100) : '';
-        if (!query) return reply({albums:[]});
+        const offset = Number.isSafeInteger(data.offset) && data.offset >= 0 ? data.offset : 0;
         const albums = await sql`
           SELECT a.id, a.first_name AS first, a.last_name AS last, a.family,
             COALESCE((SELECT json_agg(json_build_object('card', c.card, 'date', c.unlocked_at) ORDER BY c.card)
               FROM rise_cards c WHERE c.album_id = a.id), '[]'::json) AS progress
-          FROM rise_albums a WHERE strpos(lower(a.first_name || ' ' || a.last_name), ${query}) > 0
+          FROM rise_albums a WHERE ${query} = '' OR strpos(lower(a.first_name || ' ' || a.last_name), ${query}) > 0
           OR strpos(lower(a.last_name || ' ' || a.first_name), ${query}) > 0
-          ORDER BY a.last_name, a.first_name LIMIT 30
+          ORDER BY lower(a.last_name), lower(a.first_name), a.id LIMIT 31 OFFSET ${offset}
         `;
-        return reply({albums});
+        return reply({albums:albums.slice(0, 30), nextOffset:albums.length > 30 ? offset + 30 : null});
       }
       case 'admin-code': {
         if (typeof data.id !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(data.id)) {
